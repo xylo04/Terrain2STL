@@ -2,11 +2,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <string.h>
 #include "STLWriter.h"
 #include "elevation.h"
 
-
-// gcc elevstl.c STLWriter.c elevation.c -o celevstl -lm
+#ifdef WITH_PROJ
+#include "curved.h"
+#endif
 
 float globalLat = 0;
 const float  PI=3.14159265358979f;
@@ -92,9 +94,17 @@ int main(int argc, char **argv)			//lat, long, width, height, verticalscale, rot
 //width and height are in units of steps or maybe degrees??
 //rot is in degrees
 {
+	if(argc == 13 && strcmp(argv[12], "--curved") == 0){
+#ifdef WITH_PROJ
+		return generateCurvedSTL(argv);
+#else
+		fprintf(stderr, "--curved requires a PROJ-enabled build (make WITH_PROJ=1).\n");
+		return 1;
+#endif
+	}
 	if(argc!=12){
 		printf("Got %d arguments, expected 11:\n", argc-1);
-		printf("%s lat long width height verticalscale rot waterDrop baseHeight stepSize dem_directory outputname\n", argv[0]);
+		printf("%s lat long width height verticalscale rot waterDrop baseHeight stepSize dem_directory outputname [--curved]\n", argv[0]);
 		return -1;
 	}
 	float lat;

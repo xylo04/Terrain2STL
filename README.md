@@ -43,6 +43,32 @@ The arguments here are:
 - Path to directory with DEM files in HGT format
 - Output file name
 
+#### Experimental curved Earth export (CLI only)
+
+Build with PROJ 8 or later (for example, install `libproj-dev`, `proj-data`,
+and `pkg-config` on Debian/Ubuntu). The curved mode also needs a local EGM96
+grid (`us_nga_egm96_15.tif` or `egm96_15.gtx`) in a PROJ data directory. It
+never downloads a grid at runtime. If your distribution does not provide one,
+download the [PROJ EGM96 grid](https://cdn.proj.org/us_nga_egm96_15.tif) and
+place it in a directory listed by `projinfo --searchpaths`.
+
+```sh
+make WITH_PROJ=1
+./celevstl 44.1928 -69.0851 40 40 1.7 0 1 3 1 hgt_files rockport-curved.stl --curved
+```
+
+The model places the sampled elevations on WGS84 and centers the result in a
+local east/north/up frame. Vertical scaling exaggerates terrain above or below
+EGM96, not Earth's curvature or the geoid correction. Water drop still lowers
+zero-elevation samples. The model has a flat bottom and uses the requested base
+height as its minimum thickness.
+
+Curved mode assumes 3-arc-second SRTM tiles (1201 × 1201 samples, EGM96 heights).
+It stops on missing, invalid, or void data rather than treating it as sea level.
+The patch must span at most 30° in each geographic axis and cannot touch a pole.
+Plain `make`, the existing CLI without `--curved`, and the web interface still
+generate the original flat models.
+
 #### Web Interface
 To run the web interface to Terrain2STL, you'll need Nodejs. With that installed, first run install all the necessary node packages with
 ```
